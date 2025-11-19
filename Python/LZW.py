@@ -2,14 +2,16 @@ import os
 
 # Dynamically grab a list of the available resource files
 RESOURCE_FILE_PATH = os.getcwd() + os.path.sep + "Resource"
-RESOURCE_FILES = [RESOURCE_FILE_PATH + os.path.sep + FILE for FILE in os.listdir(RESOURCE_FILE_PATH)]
+RESOURCE_FILES = {FILE: RESOURCE_FILE_PATH + os.path.sep + FILE for FILE in os.listdir(RESOURCE_FILE_PATH)}
+print(RESOURCE_FILES)
 
 # Define output directory for encoded data
 OUTPUT_FILE_PATH = os.getcwd() + os.path.sep + "Output"
-os.mkdir(OUTPUT_FILE_PATH)
+if not os.path.exists(OUTPUT_FILE_PATH):
+    os.mkdir(OUTPUT_FILE_PATH)
 
 # Encode using LZW algorithm
-def encode(data):
+def encode(data, file_name=None):
     """Compress the given string into a list of output symbols"""
     # Build the dictionary
     dict_size = 256
@@ -30,10 +32,23 @@ def encode(data):
     if string in dictionary:
         compressed.append(dictionary[string])
     
-    # Output
+    # Optionally output compressed data to file (if an output file has been supplied)
+    if file_name:
+        with open(file_name, "w", encoding="utf8") as f:
+            for data in compressed:
+                f.writeline(data)
+    
+    return compressed
 
 # Decode using LZW algorithm
-def decode(data):
+def decode(data=None, file_name=None):
+    # If a file has been supplied, read data from file
+    if file_name:
+        data = []
+        with open(file_name, "r", encoding="utf8") as f:
+            code = f.readline()
+            data.append(code)
+
     # Initialise variables
     next_code = 256
     decompressed = ""
@@ -55,8 +70,45 @@ def decode(data):
     
     return decompressed
 
-def main():
-    pass
+# Method to verify the compression by decoding and comparing to the original text
+def verifyCompression(encoded, file_path):
+    print("Verifying...")
+    
+    # Grab the original file
+    with open(file_path, "r", encoding="utf8") as f:
+        original = f.read()
+    
+    decompress = decode(encoded)
 
+    print("Verification complete!")
+
+    return original == decompress
+
+def main():
+    for text, file_path in RESOURCE_FILES.items():
+        print("===========================")
+        
+        # Encode the current file
+        print("Encoding for " + text)
+        with open(file_path, "r", encoding="utf8") as f:
+            data = f.read()
+        temp = encode(data, OUTPUT_FILE_PATH + os.path.sep + text)
+        print("Encoded!")
+
+        print("Would you like me to verify the compression? (y/n)")
+        ans = input(">>> ")
+        if ans != "y":
+            print("Okay! Continuing to next file")
+            print("===========================")
+            continue
+        
+        result = verifyCompression(temp, file_path)
+        if result:
+            print("Total lossless compression achieved for " + text + "!")
+        else:
+            print("I'm sorry, something went wrong.")
+        
+        print("===========================")
+        
 if __name__ == '__main__':
     main()
