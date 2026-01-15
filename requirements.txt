@@ -1,0 +1,6 @@
+# No external dependencies required for this project
+# Python 3.6+ is sufficient
+
+# If you want to extend the project with additional features, you might consider:
+# matplotlib>=3.0.0  # For compression ratio visualization
+# numpy>=1.15.0      # For statistical analysis

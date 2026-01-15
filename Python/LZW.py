@@ -27,6 +27,9 @@ def encode(data, file_name=None):
             string = string_with_symbol
         else:
             compressed.append(dictionary[string])
+            # Add new pattern to dictionary
+            dictionary[string_with_symbol] = dict_size
+            dict_size += 1
             string = symbol
 
     if string in dictionary:
@@ -35,8 +38,8 @@ def encode(data, file_name=None):
     # Optionally output compressed data to file (if an output file has been supplied)
     if file_name:
         with open(file_name, "w", encoding="utf8") as f:
-            for data in compressed:
-                f.writeline(data)
+            for data_item in compressed:
+                f.write(str(data_item) + "\n")  # Fixed: was 'writeline', now 'write'
     
     return compressed
 
@@ -46,8 +49,8 @@ def decode(data=None, file_name=None):
     if file_name:
         data = []
         with open(file_name, "r", encoding="utf8") as f:
-            code = f.readline()
-            data.append(code)
+            for line in f:
+                data.append(int(line.strip()))
 
     # Initialise variables
     next_code = 256
